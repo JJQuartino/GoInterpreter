@@ -22,7 +22,22 @@ func (p *Program) TokenLiteral() string {
 }
 
 func (p *Program) String() string {
+	/*
+		bytes.Buffer is a type from Go's standard library (bytes package)
+		It provides a way to efficiently build strings by writing data into a buffer.
+		We can think of it as a container that you can progressively append data to.
+	*/
 	var out bytes.Buffer
+	/*
+		Why not just use string concatenation?
+		Repeatedly concatenating strings can involve allocating new strings and copying existing content
+		bytes.Buffer is designed for incremental writing, making it a convenient and generally more efficient approach when building strings from multiple pieces.
+	*/
+	/*
+		Why doesn't it initialize the buffer explicitly? Because Go supports zero values.
+		When we declare var out bytes.Buffer, Go initializes out to the zero value of bytes.Buffer
+		That zero value is already ready to use. We don't need to call a constructor or allocate it manually
+	*/
 
 	for _, statement := range p.Statements {
 		out.WriteString(statement.String())
@@ -127,3 +142,22 @@ type IntegerLiteral struct {
 func (il *IntegerLiteral) expressionNode()      {}
 func (il *IntegerLiteral) TokenLiteral() string { return il.Token.Literal }
 func (il *IntegerLiteral) String() string       { return il.Token.Literal }
+
+type PrefixExpression struct {
+	Token    token.Token //The prefix token, e.g. !
+	Operator string
+	Rigth    Expression
+}
+
+func (pe *PrefixExpression) expressionNode()      {}
+func (pe *PrefixExpression) TokenLiteral() string { return pe.Token.Literal }
+func (pe *PrefixExpression) String() string {
+	var out bytes.Buffer
+
+	out.WriteString("(")
+	out.WriteString(pe.Operator)
+	out.WriteString(pe.Rigth.String())
+	out.WriteString(")")
+
+	return out.String()
+}
